@@ -1,6 +1,6 @@
 # ChronoClash 简体中文汉化补丁
 
-为 ChronoClash（非官方《炉石传说》离线单人 Mod，SoloStone 的地牢探险分支）制作的简体中文汉化补丁。
+为 [ChronoClash](https://github.com/WyrmSK/ChronoClash)（非官方《炉石传说》离线单人 Mod，[SoloStone](https://github.com/KeyStarr/SoloStone) 的地牢探险分支）制作的简体中文汉化补丁。原项目下载与更新见其 [Releases](https://github.com/WyrmSK/ChronoClash/releases)。
 
 **当前版本：v1.0.0，适配 ChronoClash 0.1.4。**
 

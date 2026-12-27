@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-# ChronoClash 0.1.4 中文补丁一键部署（PowerShell 5.1，无需 Python）
+# ChronoClash 0.1.5 中文补丁一键部署（PowerShell 5.1，无需 Python）
 # 汉化涉及三个文件：
 #   SoloStone.Plugin.dll    界面文案
 #   SabberStoneCore.dll     卡牌库（卡名等）
@@ -28,23 +28,23 @@ $files = @(
 # 还原来源：启动器安装时自带的原版 DLL（payload 目录），而不是游戏目录里
 # 可能被反复覆盖过的 .bak —— 备份文件本身也可能已经是中文 DLL。
 $officialHash = @{
-    plugin          = "ED2DA0D9C9A3409336317A873D57FBCFC9E37B080D1C6F67DE36F493512F913A"
-    SabberStoneCore = "CD8D1514940EC1B3F6756361A64E173FEBF2FD31125CA3D078EDC2DBEC0964D6"
+    plugin          = "B62DFFF0C11BC2DD0C28CE21C7CFED985E5B457C5E1F8EC5EAEE293D9D7957E7"
+    SabberStoneCore = "AE6EFEFE09D1C917590F1474439716EFCB4C9755858F30EE1EEDCCA90D33D11E"
 }
 
-$zhPluginHash = "019F1B8996A74ADA24A11B79F67A50FDFAC8831D8189E57ABFA9172F431828BF"
-$zhCoreHash = "12FB744FA2BE3F60A12E18D6EAC5684442FEBDF2B04AD0D30A08B3A27F6A3640"
+$zhPluginHash = "3E570C77A465375B32C9C6878D9E354985E91AC707E2B542443A777D66D061CD"
+$zhCoreHash = "090978F02556C81EBE63AE5053E4A9267EC22EFCCC1CB40FCDA47D67595C85E5"
 $zhHash = @{ plugin = $zhPluginHash; SabberStoneCore = $zhCoreHash }
 
-# 允许直接升级的旧中文版哈希（2336 包）。
-$allowedOldPluginHashes = @("A413BEB47C28078AB65C470FF9165EBA4A25F5421174BA33E8B4ACE693A6D954")
-$allowedOldCoreHashes = @()
+# 允许直接升级的旧中文版哈希（汉化 v1.0.0 / 适配 0.1.4，以及 v1.0.1 内部测试包 0105/0113；先在启动器更新到 0.1.5 再装本包）。
+$allowedOldPluginHashes = @("019F1B8996A74ADA24A11B79F67A50FDFAC8831D8189E57ABFA9172F431828BF", "264A1AC098BB7C68381A53C27C7E4A4202B9F664C53A42F3B6DF2EC29493DBBD", "729BD22D0F105F8A3D4EE18E7187684D047E5EFFB4C7A9F8F4EE404A84E82BCC")
+$allowedOldCoreHashes = @("12FB744FA2BE3F60A12E18D6EAC5684442FEBDF2B04AD0D30A08B3A27F6A3640")
 
 # 启动器汉化：替换 %LOCALAPPDATA%\ChronoClash\app\SoloStone.exe（payload 校验清单不含它本身）。
 # 哈希不认识时只警告跳过，不中断 DLL 汉化；还原时从安装时备份的官方 exe 恢复。
-$launcherOfficialHash = "E8DA0C229CD009420D23AB35FBB5BC1150755C704A95DDF3E01382B588ABA998"
-$launcherZhHash = "D01E5755A78420FB685A366CD11AE88FA8C4F978E29FA3A7D2A84E8130EBC8B8"
-$launcherPrevZhHashes = @()
+$launcherOfficialHash = "8E9F52270A61197B87115DFBD2F3E4C82AFE81913168B01B7E59044AE106C86B"
+$launcherZhHash = "4BB441DA5DDA7018D20B7E6125C7E500EFB83A52CADD0F249144D241D6CF634F"
+$launcherPrevZhHashes = @("D01E5755A78420FB685A366CD11AE88FA8C4F978E29FA3A7D2A84E8130EBC8B8")
 
 # 备份清理：同目录同前缀的 .bak.* 只保留最近 3 份（只删本脚本生成的模式）
 function Limit-Backups {
@@ -83,7 +83,7 @@ function Install-Launcher {
     $oldHash = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToUpper()
     if ($oldHash -eq $launcherZhHash) { Write-Host "启动器已是中文版，跳过替换。"; if (-not $DryRun) { Clear-DownloadMark -Paths @($dst) }; return $null }
     if (($oldHash -ne $launcherOfficialHash) -and ($launcherPrevZhHashes -notcontains $oldHash)) {
-        Write-Host "当前启动器不是 ChronoClash 0.1.4 官方版（哈希 $oldHash），跳过启动器汉化以免装错版本。" -ForegroundColor Yellow
+        Write-Host "当前启动器不是 ChronoClash 0.1.5 官方版（哈希 $oldHash），跳过启动器汉化以免装错版本。" -ForegroundColor Yellow
         return $null
     }
     if ($DryRun) { Write-Host "[--DryRun] 将汉化启动器: $dst"; return $null }
@@ -111,7 +111,7 @@ function Restore-Launcher {
         Where-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToUpper() -eq $launcherOfficialHash } |
         Select-Object -First 1
     if (-not $bak) {
-        Write-Host "找不到官方启动器备份，无法还原启动器；重装 ChronoClash 0.1.4 可恢复英文启动器。" -ForegroundColor Yellow
+        Write-Host "找不到官方启动器备份，无法还原启动器；重装 ChronoClash 0.1.5 可恢复英文启动器。" -ForegroundColor Yellow
         return
     }
     if ($DryRun) { Write-Host "[--DryRun] 将还原启动器: $($bak.FullName) -> $dst"; return }
@@ -128,16 +128,16 @@ function Restore-Launcher {
 # 两处各一份（启动器优先读后者），两处都替换，避免更新或后备启动时回到英文。
 # 页面不在 payload 校验清单内，无需同步哈希。还原从安装时备份的官方页面恢复。
 $htmlOfficialHash = @{
-    "index.html"   = "2BC67BDB C9A632AB B275064D CC1F9F24 96F7F394 B5A23052 9705D547 73B93349" -replace " ",""
+    "index.html"   = "9C005C7738039993EF5A73F2054CEAF18BC35402961A3816E84FE54AA0A0C813"
     "install.html" = "4DB39B68 A20AF893 078E55BB A8FBE910 D7283BCB DD2A75DF EFE671BB FA50E75D" -replace " ",""
 }
 $htmlZhHash = @{
-    "index.html"   = "DDAD236B3EB78BA22F511C6A6D4142166F7F69B35DCCD8312B32F327767EB0C0"
+    "index.html"   = "F81161C2C509B496DBE04683A641A2B5144FB5BF94AACB06D187172317023632"
     "install.html" = "5511B567B071E7294C52D41B49BEE94411AD927E21D62E4A41209A5DA955201A"
 }
-# 允许直接升级/还原的旧中文版页面哈希（0031 包 index.html）。
+# 允许直接升级/还原的旧中文版页面哈希（汉化 v1.0.0 的 index.html）。
 $htmlPrevZhHash = @{
-    "index.html"   = @("E3BC9F5F82087BDEA5284B18BE00794FEE6F6B4A6A81F1B36305D8742EA662BF")
+    "index.html"   = @("DDAD236B3EB78BA22F511C6A6D4142166F7F69B35DCCD8312B32F327767EB0C0")
     "install.html" = @()
 }
 
@@ -160,7 +160,7 @@ function Install-Html {
             $oldHash = (Get-FileHash -LiteralPath $dst -Algorithm SHA256).Hash.ToUpper()
             if ($oldHash -eq $htmlZhHash[$name]) { Write-Host "页面 $dst 已是中文版，跳过。"; continue }
             if (($oldHash -ne $htmlOfficialHash[$name]) -and ($htmlPrevZhHash[$name] -notcontains $oldHash)) {
-                Write-Host "页面 $dst 不是 0.1.4 官方版也不是旧中文版（哈希 $oldHash），跳过以免装错版本。" -ForegroundColor Yellow
+                Write-Host "页面 $dst 不是 0.1.5 官方版也不是旧中文版（哈希 $oldHash），跳过以免装错版本。" -ForegroundColor Yellow
                 continue
             }
             if ($DryRun) { Write-Host "[--DryRun] 将汉化页面: $dst"; continue }
@@ -192,7 +192,7 @@ function Restore-Html {
                 Where-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToUpper() -eq $htmlOfficialHash[$name] } |
                 Select-Object -First 1
             if (-not $bak) {
-                Write-Host "找不到官方页面备份，无法还原 $dst；重装 ChronoClash 0.1.4 可恢复英文页面。" -ForegroundColor Yellow
+                Write-Host "找不到官方页面备份，无法还原 $dst；重装 ChronoClash 0.1.5 可恢复英文页面。" -ForegroundColor Yellow
                 continue
             }
             if ($DryRun) { Write-Host "[--DryRun] 将还原页面: $($bak.FullName) -> $dst"; continue }
@@ -268,7 +268,7 @@ function Restore-Official {
         $hash = (Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash.ToUpper()
         $expect = $officialHash[$f.Key]
         if ($hash -ne $expect) {
-            throw "payload 里的 $($f.Key) 哈希不是官方 ChronoClash 0.1.4 原版（$hash），拒绝还原。请重新安装 ChronoClash 0.1.4 后再试。"
+            throw "payload 里的 $($f.Key) 哈希不是官方 ChronoClash 0.1.5 原版（$hash），拒绝还原。请重新安装 ChronoClash 0.1.5 后再试。"
         }
         $dst = Join-Path $clientPath $f.Rel
         if (-not (Test-Path -LiteralPath $dst)) { throw "游戏目录下找不到: $dst" }
@@ -348,7 +348,7 @@ function Restore-Official {
         throw ("还原后哈希校验失败：" + ($mismatch -join "；"))
     }
     Write-Host ""
-    Write-Host "完成。已还原为 ChronoClash 0.1.4 官方原版（英文界面）。" -ForegroundColor Green
+    Write-Host "完成。已还原为 ChronoClash 0.1.5 官方原版（英文界面）。" -ForegroundColor Green
     Write-Host "中文 DLL 已备份为 .bak.zh.$stamp；想装回中文，双击一键汉化.bat 选 1 即可。"
 }
 
@@ -356,11 +356,14 @@ function Get-InstallInfo {
     $local = $env:LOCALAPPDATA
     if (-not $local) { throw "找不到 %LOCALAPPDATA%" }
     $inst = Join-Path $local "ChronoClash\install.json"
-    if (-not (Test-Path -LiteralPath $inst)) { throw "找不到 $inst，请先安装 ChronoClash 0.1.4" }
+    if (-not (Test-Path -LiteralPath $inst)) { throw "找不到 $inst，请先安装 ChronoClash 0.1.5" }
     $data = Get-Content -LiteralPath $inst -Raw -Encoding UTF8 | ConvertFrom-Json
     if (-not $data.clientPath) { throw "install.json 里没有 clientPath 字段" }
-    if ($data.releaseVersion -and $data.releaseVersion -ne "0.1.4") {
-        throw "当前 ChronoClash 版本是 $($data.releaseVersion)，本汉化只适配 0.1.4，已中止以免装错版本。若已更新到更高版本，请等待对应版本汉化。"
+    if ($data.releaseVersion -and $data.releaseVersion -ne "0.1.5") {
+        if ($data.releaseVersion -eq "0.1.4") {
+            throw "当前 ChronoClash 还是 0.1.4，本汉化适配 0.1.5。请先打开 ChronoClash 启动器点 UPDATE 更新到 0.1.5，再运行本汉化（更新会覆盖旧汉化，属正常现象）。"
+        }
+        throw "当前 ChronoClash 版本是 $($data.releaseVersion)，本汉化只适配 0.1.5，已中止以免装错版本。若已更新到更高版本，请等待对应版本汉化。"
     }
     return @($inst, $data.clientPath)
 }
@@ -394,7 +397,7 @@ try {
     foreach ($p in $plan) {
         $allowedOld = if ($p.Key -eq "plugin") { $allowedOldPluginHashes } else { $allowedOldCoreHashes }
         if ($p.OldHash -ne $officialHash[$p.Key] -and $p.OldHash -ne $zhHash[$p.Key] -and ($allowedOld -notcontains $p.OldHash)) {
-            throw "当前 $($p.Key) 不是 ChronoClash 0.1.4 官方版也不是本中文版（哈希 $($p.OldHash)）。本补丁只适配 ChronoClash 0.1.4，已中止以免装错版本。请先把 ChronoClash 更新到 0.1.4 再运行；若已更新到更高版本，请等待对应版本汉化。"
+            throw "当前 $($p.Key) 不是 ChronoClash 0.1.5 官方版也不是本中文版（哈希 $($p.OldHash)）。本补丁只适配 ChronoClash 0.1.5，已中止以免装错版本。请先在启动器点 UPDATE 把 ChronoClash 更新到 0.1.5 再运行；若已更新到更高版本，请等待对应版本汉化。"
         }
         if ($p.NewHash -ne $zhHash[$p.Key]) {
             throw "补丁包里的 $($p.Key) 哈希与预期中文版不一致（$($p.NewHash)），文件可能损坏，已中止。"

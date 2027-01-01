@@ -4,6 +4,11 @@
 
 **当前版本：v1.0.2，适配 ChronoClash 0.1.5。**
 
+## 相关项目
+
+- [SoloStone-zh-CN](https://github.com/MyMasterYi/SoloStone-zh-CN)：SoloStone 简体中文补丁（界面 + 卡牌库全量汉化），当前 v3.1.1，适配 SoloStone 0.8.1。
+- [SoloStone-Battlegrounds](https://github.com/MyMasterYi/SoloStone-Battlegrounds)：为 SoloStone 0.8.1 离线版加入单机酒馆战棋，支持本地后台与局域网联机，当前 v1.0.0。
+
 ## 快速开始
 
 1. 先装好 ChronoClash 并在启动器点 UPDATE 更新到 0.1.5（新装用官方安装器），确认能正常打开启动器。
